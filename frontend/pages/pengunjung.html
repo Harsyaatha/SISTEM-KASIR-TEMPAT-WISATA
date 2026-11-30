@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Data Pengunjung - WisataKasir</title>
+
+    <!-- CSS EasyUI -->
+    <link rel="stylesheet"
+          href="../assets/vendor/jeasyui/themes/metro/easyui.css">
+
+    <link rel="stylesheet"
+          href="../assets/vendor/jeasyui/themes/icon.css">
+
+    <!-- CSS Dashboard -->
+    <link rel="stylesheet"
+          href="../assets/css/dashboard.css">
+
+    <!-- CSS Pengunjung -->
+    <link rel="stylesheet"
+          href="../assets/css/pengunjung.css">
+
+    <!-- jQuery -->
+    <script src="../assets/vendor/jquery/jquery.min.js"></script>
+
+    <!-- EasyUI -->
+    <script src="../assets/vendor/jeasyui/jquery.easyui.min.js"></script>
+
+</head>
+
+<body>
+
+<div class="easyui-layout" data-options="fit:true">
+
+    <!-- HEADER -->
+    <div data-options="region:'north',border:false,height:80"
+         class="header">
+
+        <div class="header-left">
+            <h2>WISATAKASIR</h2>
+            <span>Sistem Kasir Tempat Wisata</span>
+        </div>
+
+        <div class="header-right">
+            <span>Administrator</span>
+
+            <a href="javascript:void(0)"
+               class="easyui-linkbutton"
+               data-options="plain:true,iconCls:'icon-man'">
+                Admin
+            </a>
+        </div>
+
+    </div>
+
+    <!-- SIDEBAR -->
+    <div data-options="region:'west',split:true,title:'MENU NAVIGASI',width:230"
+         class="sidebar">
+
+        <div class="sidebar-menu">
+
+            <a href="dashboard.html"
+               class="easyui-linkbutton nav-item"
+               data-options="plain:true,iconCls:'icon-large-chart'">
+                Dashboard
+            </a>
+
+            <a href="transaksi.html"
+               class="easyui-linkbutton nav-item"
+               data-options="plain:true,iconCls:'icon-add'">
+                Transaksi Tiket
+            </a>
+
+            <a href="tiket.html"
+               class="easyui-linkbutton nav-item"
+               data-options="plain:true,iconCls:'icon-tip'">
+                Jenis Tiket
+            </a>
+
+            <a href="pengunjung.html"
+               class="easyui-linkbutton nav-item"
+               data-options="plain:true,iconCls:'icon-man'">
+                Data Pengunjung
+            </a>
+
+            <a href="laporan.html"
+               class="easyui-linkbutton nav-item"
+               data-options="plain:true,iconCls:'icon-print'">
+                Laporan
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- KONTEN UTAMA -->
+    <div data-options="region:'center',border:false"
+         class="main-content">
+
+        <!-- JUDUL -->
+        <div class="content-heading">
+
+            <h2>Data Pengunjung</h2>
+
+            <p>
+                Kelola informasi dan data pengunjung tempat wisata.
+            </p>
+
+        </div>
+
+        <!-- RINGKASAN -->
+        <div class="visitor-summary">
+
+            <div class="visitor-summary-card">
+                <span>Total Pengunjung</span>
+                <h2 id="totalPengunjung">0</h2>
+            </div>
+
+            <div class="visitor-summary-card">
+                <span>Pengunjung Hari Ini</span>
+                <h2 id="pengunjungHariIni">0</h2>
+            </div>
+
+            <div class="visitor-summary-card">
+                <span>Total Data Terdaftar</span>
+                <h2 id="totalTerdaftar">0</h2>
+            </div>
+
+        </div>
+
+        <!-- TABEL PENGUNJUNG -->
+        <div class="table-container">
+
+            <div class="visitor-table-header">
+
+                <h3>Daftar Pengunjung</h3>
+
+                <a href="javascript:void(0)"
+                   id="btnTambahPengunjung"
+                   class="easyui-linkbutton"
+                   data-options="iconCls:'icon-add'">
+                    Tambah Pengunjung
+                </a>
+
+            </div>
+
+            <!-- PENCARIAN -->
+            <div class="visitor-search">
+
+                <input id="cariPengunjung"
+                       class="easyui-searchbox"
+                       style="width:300px"
+                       data-options="
+                           prompt:'Cari nama atau kode pengunjung',
+                           searcher:cariDataPengunjung
+                       ">
+
+            </div>
+
+            <!-- DATAGRID -->
+            <table id="tabelPengunjung"
+                   class="easyui-datagrid"
+                   style="width:100%;height:400px"
+                   data-options="
+                       singleSelect:true,
+                       fitColumns:true,
+                       striped:true,
+                       rownumbers:true,
+                       pagination:true
+                   ">
+
+                <thead>
+                    <tr>
+
+                        <th data-options="field:'kode',width:100">
+                            Kode Pengunjung
+                        </th>
+
+                        <th data-options="field:'nama',width:150">
+                            Nama Pengunjung
+                        </th>
+
+                        <th data-options="field:'identitas',width:120">
+                            No. Identitas
+                        </th>
+
+                        <th data-options="field:'telepon',width:120">
+                            No. Telepon
+                        </th>
+
+                        <th data-options="field:'alamat',width:180">
+                            Alamat
+                        </th>
+
+                        <th data-options="field:'tanggal',width:120">
+                            Tanggal Daftar
+                        </th>
+
+                        <th data-options="field:'aksi',width:120,align:'center'">
+                            Aksi
+                        </th>
+
+                    </tr>
+                </thead>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- DIALOG TAMBAH / EDIT PENGUNJUNG -->
+<div id="dialogPengunjung"
+     class="easyui-dialog"
+     title="Tambah Pengunjung"
+     style="width:480px;padding:25px"
+     data-options="
+        closed:true,
+        modal:true,
+        buttons:'#dialogPengunjungButtons'
+     ">
+
+    <form id="formPengunjung">
+
+        <div class="visitor-form-group">
+
+            <label>Nama Pengunjung</label>
+
+            <input id="namaPengunjung"
+                   class="easyui-textbox"
+                   style="width:100%;height:38px"
+                   data-options="
+                       prompt:'Masukkan nama pengunjung'
+                   ">
+
+        </div>
+
+        <div class="visitor-form-group">
+
+            <label>Nomor Identitas</label>
+
+            <input id="identitasPengunjung"
+                   class="easyui-textbox"
+                   style="width:100%;height:38px"
+                   data-options="
+                       prompt:'Masukkan nomor identitas'
+                   ">
+
+        </div>
+
+        <div class="visitor-form-group">
+
+            <label>Nomor Telepon</label>
+
+            <input id="teleponPengunjung"
+                   class="easyui-textbox"
+                   style="width:100%;height:38px"
+                   data-options="
+                       prompt:'Masukkan nomor telepon'
+                   ">
+
+        </div>
+
+        <div class="visitor-form-group">
+
+            <label>Alamat</label>
+
+            <input id="alamatPengunjung"
+                   class="easyui-textbox"
+                   style="width:100%;height:75px"
+                   data-options="
+                       multiline:true,
+                       prompt:'Masukkan alamat pengunjung'
+                   ">
+
+        </div>
+
+    </form>
+
+</div>
+
+<!-- TOMBOL DIALOG -->
+<div id="dialogPengunjungButtons">
+
+    <a href="javascript:void(0)"
+       id="btnSimpanPengunjung"
+       class="easyui-linkbutton"
+       data-options="iconCls:'icon-save'">
+        Simpan
+    </a>
+
+    <a href="javascript:void(0)"
+       id="btnBatalPengunjung"
+       class="easyui-linkbutton"
+       data-options="iconCls:'icon-cancel'">
+        Batal
+    </a>
+
+</div>
+
+<!-- JAVASCRIPT -->
+<script src="../assets/js/pengunjung.js"></script>
+
+</body>
+</html>

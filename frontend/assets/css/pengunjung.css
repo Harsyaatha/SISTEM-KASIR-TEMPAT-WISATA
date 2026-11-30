@@ -1,0 +1,145 @@
+
+/* =========================================
+   WISATAKASIR - CSS DATA PENGUNJUNG
+========================================= */
+
+/* RINGKASAN PENGUNJUNG */
+.visitor-summary {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin-bottom: 25px;
+}
+
+.visitor-summary-card {
+    background: #ffffff;
+    padding: 25px;
+    border-radius: 12px;
+    border: 1px solid #e8edf4;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+    transition: 0.2s;
+}
+
+.visitor-summary-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.07);
+}
+
+.visitor-summary-card span {
+    display: block;
+    color: #8492a6;
+    font-size: 14px;
+    margin-bottom: 12px;
+}
+
+.visitor-summary-card h2 {
+    color: #173b61;
+    font-size: 26px;
+    font-weight: bold;
+}
+
+/* HEADER TABEL */
+.visitor-table-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    margin-bottom: 20px;
+}
+
+.visitor-table-header h3 {
+    color: #173b61;
+    font-size: 19px;
+    margin: 0;
+}
+
+.visitor-table-header .easyui-linkbutton {
+    background: #2563eb;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 10px 15px;
+    height: auto;
+}
+
+.visitor-table-header .easyui-linkbutton:hover {
+    background: #1d4ed8;
+}
+
+/* PENCARIAN */
+.visitor-search {
+    margin-bottom: 18px;
+}
+
+/* FORM PENGUNJUNG */
+.visitor-form-group {
+    margin-bottom: 18px;
+}
+
+.visitor-form-group label {
+    display: block;
+    font-size: 14px;
+    font-weight: bold;
+    color: #334155;
+    margin-bottom: 8px;
+}
+
+/* TOMBOL AKSI */
+.visitor-action {
+    display: inline-block;
+    margin: 0 5px;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.visitor-edit {
+    color: #2563eb;
+}
+
+.visitor-delete {
+    color: #dc2626;
+}
+
+.visitor-action:hover {
+    text-decoration: underline;
+}
+
+/* STATUS */
+.visitor-status {
+    display: inline-block;
+    padding: 5px 10px;
+    background: #dcfce7;
+    color: #15803d;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+
+    .visitor-summary {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .visitor-summary {
+        grid-template-columns: 1fr;
+    }
+
+    .visitor-table-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .visitor-search,
+    .visitor-search .easyui-searchbox {
+        width: 100% !important;
+    }
+
+}

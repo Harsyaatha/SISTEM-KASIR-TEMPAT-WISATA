@@ -10,20 +10,80 @@ $(function () {
 
     var hargaTiket = {
         "Dewasa": 50000,
-        "Anak": 30000,
-        "Keluarga": 150000
+        "Anak": 30000
     };
 
 
     // =====================================
-    // 2. DATA RIWAYAT TRANSAKSI
+    // 2. KONFIGURASI LOCAL STORAGE
     // =====================================
+
+    var storageKey = "wisatakasir_transaksi";
 
     var dataTransaksi = [];
 
 
     // =====================================
-    // 3. FORMAT RUPIAH
+    // 3. MEMUAT DATA TRANSAKSI
+    // =====================================
+
+    function muatDataTransaksi() {
+
+        try {
+
+            var data = localStorage.getItem(storageKey);
+
+            dataTransaksi = data ? JSON.parse(data) : [];
+
+            if (!Array.isArray(dataTransaksi)) {
+                dataTransaksi = [];
+            }
+
+        } catch (error) {
+
+            console.error("Gagal memuat transaksi:", error);
+
+            dataTransaksi = [];
+
+        }
+
+    }
+
+
+    // =====================================
+    // 4. MENYIMPAN DATA TRANSAKSI
+    // =====================================
+
+    function simpanDataTransaksi() {
+
+        try {
+
+            localStorage.setItem(
+                storageKey,
+                JSON.stringify(dataTransaksi)
+            );
+
+            return true;
+
+        } catch (error) {
+
+            console.error("Gagal menyimpan transaksi:", error);
+
+            $.messager.alert(
+                "Kesalahan",
+                "Data transaksi gagal disimpan di browser.",
+                "error"
+            );
+
+            return false;
+
+        }
+
+    }
+
+
+    // =====================================
+    // 5. FORMAT RUPIAH
     // =====================================
 
     function formatRupiah(angka) {
@@ -34,13 +94,17 @@ $(function () {
 
 
     // =====================================
-    // 4. MENGAMBIL NILAI ANGKA
+    // 6. MENGAMBIL NILAI ANGKA
     // =====================================
 
     function ambilAngka(nilai) {
 
+        if (typeof nilai === "number") {
+            return nilai;
+        }
+
         var angka = parseInt(
-            String(nilai).replace(/[^\d]/g, ""),
+            String(nilai || "").replace(/[^\d]/g, ""),
             10
         );
 
@@ -50,7 +114,30 @@ $(function () {
 
 
     // =====================================
-    // 5. MENGHITUNG HARGA TIKET
+    // 7. FORMAT TANGGAL LOKAL
+    // =====================================
+
+    function tanggalSekarang() {
+
+        var sekarang = new Date();
+
+        var tahun = sekarang.getFullYear();
+
+        var bulan = String(
+            sekarang.getMonth() + 1
+        ).padStart(2, "0");
+
+        var hari = String(
+            sekarang.getDate()
+        ).padStart(2, "0");
+
+        return tahun + "-" + bulan + "-" + hari;
+
+    }
+
+
+    // =====================================
+    // 8. MENGHITUNG HARGA TIKET
     // =====================================
 
     function updateHarga() {
@@ -67,7 +154,7 @@ $(function () {
 
 
     // =====================================
-    // 6. MENGHITUNG TOTAL PEMBAYARAN
+    // 9. MENGHITUNG TOTAL PEMBAYARAN
     // =====================================
 
     function updateTotal() {
@@ -88,7 +175,24 @@ $(function () {
 
 
     // =====================================
-    // 7. EVENT PILIH JENIS TIKET
+    // 10. MENAMPILKAN RIWAYAT TRANSAKSI
+    // =====================================
+
+    function tampilkanTransaksi() {
+
+        $("#tabelRiwayat").datagrid("loadData", {
+
+            total: dataTransaksi.length,
+
+            rows: dataTransaksi
+
+        });
+
+    }
+
+
+    // =====================================
+    // 11. EVENT PILIH JENIS TIKET
     // =====================================
 
     $("#jenisTiket").combobox({
@@ -103,7 +207,7 @@ $(function () {
 
 
     // =====================================
-    // 8. EVENT JUMLAH TIKET
+    // 12. EVENT JUMLAH TIKET
     // =====================================
 
     $("#jumlahTiket").numberbox({
@@ -118,19 +222,7 @@ $(function () {
 
 
     // =====================================
-    // 9. INISIALISASI TABEL
-    // =====================================
-
-    $("#tabelRiwayat").datagrid("loadData", {
-
-        total: 0,
-        rows: []
-
-    });
-
-
-    // =====================================
-    // 10. FUNGSI RESET FORM
+    // 13. FUNGSI RESET FORM
     // =====================================
 
     function resetForm() {
@@ -151,14 +243,17 @@ $(function () {
 
 
     // =====================================
-    // 11. TOMBOL RESET
+    // 14. TOMBOL RESET
     // =====================================
 
     $("#btnReset").on("click", function () {
 
         $.messager.confirm(
+
             "Konfirmasi",
+
             "Apakah kamu yakin ingin mengosongkan form?",
+
             function (result) {
 
                 if (result) {
@@ -176,18 +271,19 @@ $(function () {
                 }
 
             }
+
         );
 
     });
 
 
     // =====================================
-    // 12. TOMBOL SIMPAN TRANSAKSI
+    // 15. TOMBOL SIMPAN TRANSAKSI
     // =====================================
 
     $("#btnSimpan").on("click", function () {
 
-        var nama = $("#namaPengunjung").textbox("getValue");
+        var nama = $("#namaPengunjung").textbox("getValue").trim();
 
         var jenis = $("#jenisTiket").combobox("getValue");
 
@@ -204,9 +300,9 @@ $(function () {
         var total = harga * jumlah;
 
 
-        // VALIDASI FORM
+        // VALIDASI NAMA
 
-        if (!nama.trim()) {
+        if (!nama) {
 
             $.messager.alert(
                 "Peringatan",
@@ -218,17 +314,38 @@ $(function () {
 
         }
 
-        if (!jenis) {
+
+        // VALIDASI JENIS TIKET
+
+        if (!hargaTiket[jenis]) {
 
             $.messager.alert(
                 "Peringatan",
-                "Silakan pilih jenis tiket!",
+                "Silakan pilih jenis tiket yang tersedia!",
                 "warning"
             );
 
             return;
 
         }
+
+
+        // VALIDASI HARGA
+
+        if (harga !== hargaTiket[jenis]) {
+
+            $.messager.alert(
+                "Peringatan",
+                "Harga tiket tidak valid!",
+                "warning"
+            );
+
+            return;
+
+        }
+
+
+        // VALIDASI JUMLAH
 
         if (jumlah < 1 || !Number.isInteger(jumlah)) {
 
@@ -241,6 +358,9 @@ $(function () {
             return;
 
         }
+
+
+        // VALIDASI PEMBAYARAN
 
         if (!metode) {
 
@@ -255,12 +375,16 @@ $(function () {
         }
 
 
+        // =================================
         // MEMBUAT KODE TRANSAKSI
+        // =================================
 
         var kode = "TRX" + Date.now();
 
 
+        // =================================
         // MEMBUAT DATA TRANSAKSI
+        // =================================
 
         var transaksiBaru = {
 
@@ -274,28 +398,43 @@ $(function () {
 
             total: formatRupiah(total),
 
-            metode: metode
+            metode: metode,
+
+            tanggal: tanggalSekarang()
 
         };
 
 
+        // =================================
         // MENAMBAHKAN DATA KE ARRAY
+        // =================================
 
         dataTransaksi.push(transaksiBaru);
 
 
+        // =================================
+        // MENYIMPAN KE LOCAL STORAGE
+        // =================================
+
+        if (!simpanDataTransaksi()) {
+
+            dataTransaksi.pop();
+
+            return;
+
+        }
+
+
+        // =================================
         // MEMPERBARUI TABEL
+        // =================================
 
-        $("#tabelRiwayat").datagrid("loadData", {
-
-            total: dataTransaksi.length,
-
-            rows: dataTransaksi
-
-        });
+        tampilkanTransaksi();
 
 
-        // MENAMPILKAN PESAN BERHASIL
+        // =================================
+        // PESAN TRANSAKSI BERHASIL
+        // =================================
 
         $.messager.alert(
 
@@ -318,11 +457,21 @@ $(function () {
         );
 
 
+        // =================================
         // MENGOSONGKAN FORM
+        // =================================
 
         resetForm();
 
     });
 
+
+    // =====================================
+    // 16. INISIALISASI AWAL
+    // =====================================
+
+    muatDataTransaksi();
+
+    tampilkanTransaksi();
 
 });
