@@ -42,4 +42,28 @@ $(function () {
         data: dataTransaksi
     });
 
+    
+    // =================================
+    // NAVIGASI SIDEBAR
+    // =================================
+
+    // Mengambil nama halaman yang sedang dibuka
+    var currentPage = window.location.pathname.split("/").pop();
+
+    // Menghapus status menu aktif
+    $(".nav-item").removeClass("menu-active");
+
+    // Memeriksa menu yang sesuai dengan halaman
+    $(".nav-item").each(function () {
+
+        var targetPage = $(this).attr("href");
+
+        if (targetPage === currentPage) {
+
+            $(this).addClass("menu-active");
+
+        }
+
+    });
+
 });

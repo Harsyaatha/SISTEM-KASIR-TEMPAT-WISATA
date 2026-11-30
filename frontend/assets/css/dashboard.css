@@ -1,6 +1,7 @@
-/* =================================
+
+/* =========================================
    DASHBOARD WISATAKASIR
-================================= */
+========================================= */
 
 /* RESET */
 * {
@@ -16,9 +17,9 @@ html, body {
     background: #f4f7fb;
 }
 
-/* =================================
+/* =========================================
    HEADER
-================================= */
+========================================= */
 
 .header {
     background: #173b61;
@@ -55,9 +56,9 @@ html, body {
     color: white;
 }
 
-/* =================================
+/* =========================================
    SIDEBAR
-================================= */
+========================================= */
 
 .sidebar {
     background: #ffffff;
@@ -65,36 +66,50 @@ html, body {
 
 .sidebar-menu {
     padding: 15px 10px;
+
     display: flex;
     flex-direction: column;
     gap: 8px;
 }
 
-.sidebar-menu .easyui-linkbutton {
+/* SEMUA MENU SIDEBAR */
+.sidebar-menu .nav-item {
     width: 100%;
-    height: 42px;
+    height: 45px;
+
     text-align: left;
-    border-radius: 6px;
+    border-radius: 7px;
+    margin-bottom: 5px;
+
+    border: 1px solid transparent;
 }
 
-.sidebar-menu .l-btn-text {
+/* HOVER MENU */
+.sidebar-menu .nav-item:hover {
+    background: #f1f5f9;
+}
+
+/* TEKS MENU */
+.sidebar-menu .nav-item .l-btn-text {
     font-size: 13px;
     color: #475569;
 }
 
-.sidebar-menu .menu-active {
+/* MENU AKTIF */
+.sidebar-menu .nav-item.menu-active {
     background: #e8f0fe;
     border: 1px solid #d5e3fc;
 }
 
-.sidebar-menu .menu-active .l-btn-text {
+/* TEKS MENU AKTIF */
+.sidebar-menu .nav-item.menu-active .l-btn-text {
     color: #2563eb;
     font-weight: bold;
 }
 
-/* =================================
+/* =========================================
    MAIN CONTENT
-================================= */
+========================================= */
 
 .main-content {
     padding: 25px;
@@ -118,9 +133,9 @@ html, body {
     line-height: 1.6;
 }
 
-/* =================================
-   STATISTIK
-================================= */
+/* =========================================
+   KARTU STATISTIK
+========================================= */
 
 .stat-container {
     display: grid;
@@ -141,6 +156,7 @@ html, body {
     gap: 15px;
 
     min-width: 0;
+
     box-shadow: 0 2px 8px rgba(0,0,0,0.03);
     transition: 0.2s;
 }
@@ -150,6 +166,7 @@ html, body {
     box-shadow: 0 5px 15px rgba(0,0,0,0.07);
 }
 
+/* IKON STATISTIK */
 .stat-icon {
     width: 48px;
     height: 48px;
@@ -185,6 +202,7 @@ html, body {
     color: #9333ea;
 }
 
+/* TEKS STATISTIK */
 .stat-card span {
     display: block;
     color: #8492a6;
@@ -197,9 +215,9 @@ html, body {
     color: #263b53;
 }
 
-/* =================================
+/* =========================================
    TABEL TRANSAKSI
-================================= */
+========================================= */
 
 .table-container {
     background: white;
@@ -215,9 +233,9 @@ html, body {
     margin-bottom: 18px;
 }
 
-/* =================================
+/* =========================================
    RESPONSIVE
-================================= */
+========================================= */
 
 @media (max-width: 1000px) {
 
@@ -235,6 +253,10 @@ html, body {
 
     .main-content {
         padding: 15px;
+    }
+
+    .header {
+        padding: 0 15px;
     }
 
 }
