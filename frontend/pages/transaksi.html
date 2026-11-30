@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Transaksi Tiket - WisataKasir</title>
+
+    <!-- CSS EasyUI -->
+    <link rel="stylesheet"
+          href="../assets/vendor/jeasyui/themes/metro/easyui.css">
+
+    <link rel="stylesheet"
+          href="../assets/vendor/jeasyui/themes/icon.css">
+
+    <!-- CSS Dashboard -->
+    <link rel="stylesheet"
+          href="../assets/css/dashboard.css">
+
+    <!-- CSS Transaksi -->
+    <link rel="stylesheet"
+          href="../assets/css/transaksi.css">
+
+    <!-- jQuery -->
+    <script src="../assets/vendor/jquery/jquery.min.js"></script>
+
+    <!-- EasyUI -->
+    <script src="../assets/vendor/jeasyui/jquery.easyui.min.js"></script>
+
+</head>
+
+<body>
+
+<div class="easyui-layout" data-options="fit:true">
+
+    <!-- HEADER -->
+    <div data-options="region:'north',border:false,height:80"
+         class="header">
+
+        <div class="header-left">
+            <h2>WISATAKASIR</h2>
+            <span>Sistem Kasir Tempat Wisata</span>
+        </div>
+
+        <div class="header-right">
+            <span>Administrator</span>
+
+            <a href="javascript:void(0)"
+               class="easyui-linkbutton"
+               data-options="plain:true,iconCls:'icon-man'">
+                Admin
+            </a>
+        </div>
+
+    </div>
+
+
+    <!-- SIDEBAR -->
+    <div data-options="region:'west',split:true,title:'MENU NAVIGASI',width:230"
+         class="sidebar">
+
+        <div class="sidebar-menu">
+
+            <a href="dashboard.html"
+               class="easyui-linkbutton nav-item"
+               data-options="plain:true,iconCls:'icon-large-chart'">
+                Dashboard
+            </a>
+
+            <a href="transaksi.html"
+               class="easyui-linkbutton nav-item"
+               data-options="plain:true,iconCls:'icon-add'">
+                Transaksi Tiket
+            </a>
+
+            <a href="tiket.html"
+               class="easyui-linkbutton nav-item"
+               data-options="plain:true,iconCls:'icon-tip'">
+                Jenis Tiket
+            </a>
+
+            <a href="pengunjung.html"
+               class="easyui-linkbutton nav-item"
+               data-options="plain:true,iconCls:'icon-man'">
+                Data Pengunjung
+            </a>
+
+            <a href="laporan.html"
+               class="easyui-linkbutton nav-item"
+               data-options="plain:true,iconCls:'icon-print'">
+                Laporan
+            </a>
+
+        </div>
+
+    </div>
+
+
+    <!-- KONTEN UTAMA -->
+    <div data-options="region:'center',border:false"
+         class="main-content">
+
+        <!-- JUDUL HALAMAN -->
+        <div class="content-heading">
+
+            <h2>Transaksi Tiket</h2>
+
+            <p>
+                Kelola pembelian tiket dan pembayaran pengunjung wisata.
+            </p>
+
+        </div>
+
+
+        <!-- FORM TRANSAKSI -->
+        <div class="transaction-container">
+
+            <h3>Form Pembelian Tiket</h3>
+
+            <div class="transaction-form">
+
+                <!-- NAMA PENGUNJUNG -->
+                <div class="form-group">
+
+                    <label>Nama Pengunjung</label>
+
+                    <input id="namaPengunjung"
+                           class="easyui-textbox"
+                           style="width:100%;height:38px"
+                           data-options="prompt:'Masukkan nama pengunjung'">
+
+                </div>
+
+
+                <!-- JENIS TIKET -->
+                <div class="form-group">
+
+                    <label>Jenis Tiket</label>
+
+                    <select id="jenisTiket"
+                            class="easyui-combobox"
+                            style="width:100%;height:38px"
+                            data-options="
+                                editable:false,
+                                prompt:'Pilih jenis tiket',
+                                panelHeight:'auto'
+                            ">
+
+                        <option value="">Pilih Tiket</option>
+
+                        <option value="Dewasa">
+                            Tiket Dewasa
+                        </option>
+
+                        <option value="Anak">
+                            Tiket Anak
+                        </option>
+
+                        <option value="Keluarga">
+                            Tiket Keluarga
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- HARGA TIKET -->
+                <div class="form-group">
+
+                    <label>Harga Tiket</label>
+
+                    <input id="hargaTiket"
+                           class="easyui-numberbox"
+                           style="width:100%;height:38px"
+                           data-options="
+                               prefix:'Rp ',
+                               groupSeparator:'.',
+                               precision:0,
+                               readonly:true
+                           ">
+
+                </div>
+
+
+                <!-- JUMLAH TIKET -->
+                <div class="form-group">
+
+                    <label>Jumlah Tiket</label>
+
+                    <input id="jumlahTiket"
+                           class="easyui-numberbox"
+                           style="width:100%;height:38px"
+                           data-options="
+                               min:1,
+                               precision:0,
+                               value:1
+                           ">
+
+                </div>
+
+
+                <!-- METODE PEMBAYARAN -->
+                <div class="form-group">
+
+                    <label>Metode Pembayaran</label>
+
+                    <select id="metodePembayaran"
+                            class="easyui-combobox"
+                            style="width:100%;height:38px"
+                            data-options="
+                                editable:false,
+                                panelHeight:'auto'
+                            ">
+
+                        <option value="">Pilih Pembayaran</option>
+
+                        <option value="Tunai">Tunai</option>
+
+                        <option value="Transfer">Transfer Bank</option>
+
+                        <option value="QRIS">QRIS</option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- TOTAL HARGA -->
+                <div class="form-group">
+
+                    <label>Total Pembayaran</label>
+
+                    <input id="totalPembayaran"
+                           class="easyui-numberbox"
+                           style="width:100%;height:38px"
+                           data-options="
+                               prefix:'Rp ',
+                               groupSeparator:'.',
+                               precision:0,
+                               readonly:true
+                           ">
+
+                </div>
+
+            </div>
+
+
+            <!-- TOMBOL -->
+            <div class="transaction-buttons">
+
+                <a href="javascript:void(0)"
+                   id="btnSimpan"
+                   class="easyui-linkbutton"
+                   data-options="iconCls:'icon-save'">
+                    Simpan Transaksi
+                </a>
+
+                <a href="javascript:void(0)"
+                   id="btnReset"
+                   class="easyui-linkbutton"
+                   data-options="iconCls:'icon-reload'">
+                    Reset
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <!-- RIWAYAT TRANSAKSI -->
+        <div class="table-container">
+
+            <h3>Riwayat Transaksi</h3>
+
+            <table id="tabelRiwayat"
+                   class="easyui-datagrid"
+                   style="width:100%;height:350px"
+                   data-options="
+                       singleSelect:true,
+                       fitColumns:true,
+                       striped:true,
+                       rownumbers:true
+                   ">
+
+                <thead>
+                    <tr>
+
+                        <th data-options="field:'kode',width:120">
+                            Kode Transaksi
+                        </th>
+
+                        <th data-options="field:'pengunjung',width:150">
+                            Nama Pengunjung
+                        </th>
+
+                        <th data-options="field:'tiket',width:120">
+                            Jenis Tiket
+                        </th>
+
+                        <th data-options="field:'jumlah',width:70">
+                            Jumlah
+                        </th>
+
+                        <th data-options="field:'total',width:130">
+                            Total Harga
+                        </th>
+
+                        <th data-options="field:'metode',width:120">
+                            Pembayaran
+                        </th>
+
+                    </tr>
+                </thead>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+<!-- JAVASCRIPT TRANSAKSI -->
+<script src="../assets/js/transaksi.js"></script>
+
+</body>
+</html>
