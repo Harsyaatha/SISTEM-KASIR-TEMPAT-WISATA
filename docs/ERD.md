@@ -12,6 +12,7 @@ erDiagram
     PRODUCTS o|--o{ SALE_ITEMS : sold_as
     TICKET_TYPES o|--o{ SALE_ITEMS : sold_as
 
+    VISITORS o|--o{ SALES : registers
     SALES ||--o{ SALE_ITEMS : contains
     SALE_ITEMS ||--o{ ISSUED_TICKETS : generates
     PRODUCTS ||--o{ STOCK_MOVEMENTS : tracks
@@ -52,10 +53,22 @@ erDiagram
         tinyint is_active
     }
 
+    VISITORS {
+        bigint id PK
+        varchar visitor_code UK
+        varchar full_name
+        varchar identity_number
+        varchar phone
+        varchar address
+        tinyint is_active
+    }
+
     SALES {
         bigint id PK
         varchar invoice_number UK
         bigint cashier_id FK
+        bigint visitor_id FK
+        varchar visitor_name
         enum transaction_type
         datetime transaction_date
         decimal subtotal
@@ -122,3 +135,10 @@ erDiagram
 - Aturan bahwa item PRODUCT wajib memiliki `product_id` saja, sedangkan item TICKET wajib memiliki `ticket_type_id` saja, harus divalidasi backend.
 - Kuantitas tiket harus berupa bilangan bulat. Validasi dilakukan backend.
 - Diagram menunjukkan relasi konseptual; detail aksi ON DELETE dan ON UPDATE mengikuti definisi constraint pada file migrasi.
+
+## Relasi pengunjung dan transaksi
+
+11. `visitors` ke `sales`: satu profil pengunjung dapat terhubung dengan banyak transaksi. Setiap transaksi dapat memiliki paling banyak satu pengunjung terdaftar.
+12. `sales.visitor_id` mengacu ke `visitors.id`. Kolom ini nullable untuk kompatibilitas data transaksi lama.
+13. `sales.visitor_name` menyimpan snapshot nama pengunjung saat transaksi dibuat. Snapshot ini tidak berubah ketika nama profil pengunjung diperbarui.
+14. Jika profil pengunjung dihapus, `sales.visitor_id` menjadi NULL melalui `ON DELETE SET NULL`. Riwayat transaksi dan snapshot nama tetap tersimpan.

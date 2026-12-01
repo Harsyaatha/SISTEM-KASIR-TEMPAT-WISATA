@@ -137,3 +137,60 @@ Struktur database versi awal telah berhasil diuji melalui pembangunan database p
 Dokumentasi ERD: `docs/ERD.md`.
 
 Dokumentasi struktur: `docs/DATABASE_DOCUMENTATION.md`.
+## 12. Migration pengunjung
+
+### 12.1 File migration
+
+Migration pengunjung tersedia pada:
+
+`database/002_add_visitors.sql`
+
+Migration ini melakukan:
+1. Membuat tabel `visitors`.
+2. Menambahkan kolom nullable `visitor_id` pada tabel `sales`.
+3. Menambahkan kolom nullable `visitor_name` sebagai snapshot nama pengunjung.
+4. Menambahkan indeks `idx_sales_visitor_id`.
+5. Menambahkan foreign key `fk_sales_visitor` dengan aturan `ON DELETE SET NULL` dan `ON UPDATE CASCADE`.
+
+### 12.2 Urutan penerapan
+
+Pastikan migration sebelumnya sudah diterapkan sebelum menjalankan migration 002.
+
+Urutan migration:
+
+| Urutan | File | Keterangan |
+|---|---|---|
+| 1 | `000_create_core_tables.sql` | Membuat tabel inti |
+| 2 | `001_add_transaction_details.sql` | Menambahkan detail transaksi, tiket, dan pergerakan stok |
+| 3 | `002_add_visitors.sql` | Menambahkan pengelolaan pengunjung |
+
+Migration 002 menggunakan perintah ALTER TABLE yang tidak boleh dijalankan ulang pada database yang sudah berhasil menerapkannya.
+
+Sebelum penerapan pada database aktif:
+- Pastikan backup database terbaru tersedia.
+- Periksa status migration yang sudah diterapkan.
+- Pastikan tidak ada perubahan struktur yang bertentangan.
+- Jadwalkan penerapan bersama backend developer.
+
+### 12.3 Hasil pengujian database validasi
+
+Migration 002 telah berhasil diuji pada database:
+
+`db_kasir_wisata_validation_20261130`
+
+Hasil verifikasi:
+- Total tabel: 9.
+- Total foreign key: 11.
+- Total CHECK constraint: 15.
+- Tabel `visitors` tersedia.
+- Kolom `sales.visitor_id` tersedia dan nullable.
+- Kolom `sales.visitor_name` tersedia dan nullable.
+- Foreign key `fk_sales_visitor` tersedia.
+
+### 12.4 Status database aktif
+
+Database aktif `db_kasir_wisata` belum menerapkan migration 002 pada tahap dokumentasi ini.
+
+Penerapan migration ke database aktif harus dilakukan setelah ada persetujuan dan koordinasi dengan tim backend.
+
+Jangan menjalankan migration 002 berulang kali karena operasi ALTER TABLE dapat gagal jika kolom, indeks, atau constraint sudah tersedia.

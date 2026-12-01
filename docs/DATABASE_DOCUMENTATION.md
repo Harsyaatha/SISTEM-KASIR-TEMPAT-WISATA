@@ -218,3 +218,64 @@ MariaDB yang digunakan pada pengembangan adalah 10.11.19. Beberapa aturan lintas
 - `database/seed.sql`: data referensi kategori awal.
 - `database/tests/verify_schema.sql`: pemeriksaan metadata skema.
 - `database/_backups/`: backup lokal yang tidak di-commit ke repository.
+## 9. Pengelolaan data pengunjung
+
+### 9.1 Tabel `visitors`
+
+Tabel `visitors` menyimpan profil pengunjung yang dapat dikaitkan dengan transaksi penjualan.
+
+| Kolom | Tipe data | Ketentuan | Keterangan |
+|---|---|---|---|
+| id | BIGINT UNSIGNED | Primary Key, Auto Increment | ID pengunjung |
+| visitor_code | VARCHAR(40) | NOT NULL, UNIQUE | Kode pengunjung |
+| full_name | VARCHAR(100) | NOT NULL | Nama lengkap |
+| identity_number | VARCHAR(50) | NULL | Nomor identitas |
+| phone | VARCHAR(25) | NULL | Nomor telepon |
+| address | VARCHAR(255) | NULL | Alamat |
+| is_active | TINYINT(1) | NOT NULL, DEFAULT 1 | Status aktif |
+| created_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP | Waktu pembuatan |
+| updated_at | TIMESTAMP | DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP | Waktu pembaruan |
+
+Indeks:
+- `uq_visitors_visitor_code`: memastikan kode pengunjung unik.
+- `idx_visitors_full_name`: membantu pencarian berdasarkan nama.
+- `idx_visitors_identity_number`: membantu pencarian berdasarkan nomor identitas.
+
+Nomor identitas tidak dibuat UNIQUE karena aturan bisnis belum menetapkan bahwa seluruh pengunjung wajib memiliki nomor identitas yang unik.
+
+### 9.2 Hubungan pengunjung dengan transaksi
+
+Migration `002_add_visitors.sql` menambahkan dua kolom pada tabel `sales`:
+
+| Kolom | Tipe data | Ketentuan | Keterangan |
+|---|---|---|---|
+| visitor_id | BIGINT UNSIGNED | NULL, Foreign Key | Referensi ke `visitors.id` |
+| visitor_name | VARCHAR(100) | NULL | Snapshot nama pengunjung saat transaksi |
+
+Foreign key `fk_sales_visitor` menggunakan:
+- `ON UPDATE CASCADE`
+- `ON DELETE SET NULL`
+
+`visitor_id` boleh NULL agar transaksi lama dan transaksi tanpa profil pengunjung tetap dapat disimpan.
+
+`visitor_name` berfungsi sebagai snapshot nama pada saat transaksi dibuat. Backend harus mengambil nama tersebut dari database berdasarkan `visitor_id`, bukan mempercayai nama yang dikirim langsung oleh klien.
+
+### 9.3 Aturan pengelolaan data pengunjung
+
+1. `visitor_code` harus unik.
+2. `full_name` wajib diisi.
+3. Pengunjung tidak aktif tidak boleh dipilih untuk transaksi baru.
+4. Transaksi dengan pengunjung terdaftar harus menyimpan `visitor_id` dan snapshot `visitor_name`.
+5. Transaksi tanpa pengunjung terdaftar boleh menyimpan kedua kolom tersebut sebagai NULL.
+6. Perubahan nama profil pengunjung tidak boleh mengubah snapshot transaksi yang sudah tersimpan.
+7. Penghapusan profil pengunjung tidak boleh menghapus riwayat transaksi.
+
+### 9.4 Riwayat migration
+
+| Migration | Perubahan |
+|---|---|
+| 000 | Membuat tabel inti sistem kasir wisata |
+| 001 | Menambahkan detail transaksi, tiket terbit, dan pergerakan stok |
+| 002 | Menambahkan tabel pengunjung dan hubungan pengunjung dengan transaksi |
+
+Migration 002 telah diuji pada database validasi `db_kasir_wisata_validation_20261130`. Penerapan pada database aktif `db_kasir_wisata` masih menunggu persetujuan dan jadwal penerapan.

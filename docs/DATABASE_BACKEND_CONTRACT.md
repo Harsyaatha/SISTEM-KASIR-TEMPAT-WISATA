@@ -373,3 +373,146 @@ Penerimaan integrasi backend baru dapat dinyatakan selesai setelah pengujian API
 
 **Status dokumen:** Kontrak integrasi awal untuk koordinasi DBA dan Backend Developer.
 **Catatan:** Perubahan skema atau keputusan bisnis harus dicatat melalui koordinasi tim dan migration baru.
+## 16. Integrasi Data Pengunjung
+
+### 16.1 Tujuan
+
+Modul pengunjung digunakan untuk mengelola profil pengunjung wisata dan menghubungkannya dengan transaksi penjualan.
+
+Data master disimpan pada tabel `visitors`. Hubungan transaksi menggunakan `sales.visitor_id` dan snapshot nama menggunakan `sales.visitor_name`.
+
+### 16.2 Endpoint API
+
+Seluruh endpoint menggunakan prefix `/api`.
+
+| Method | Endpoint | Fungsi |
+|---|---|---|
+| GET | `/api/visitors` | Menampilkan daftar pengunjung |
+| POST | `/api/visitors` | Menambahkan pengunjung |
+| GET | `/api/visitors/{id}` | Mengambil detail pengunjung |
+| PUT | `/api/visitors/{id}` | Memperbarui data pengunjung |
+| PATCH | `/api/visitors/{id}/status` | Mengubah status aktif |
+
+Daftar pengunjung sebaiknya mendukung pencarian berdasarkan nama atau kode pengunjung serta pagination.
+
+### 16.3 Request menambahkan pengunjung
+
+Contoh request:
+
+```json
+{
+  "visitor_code": "PGJ-000001",
+  "full_name": "Budi Santoso",
+  "identity_number": "3500012345678901",
+  "phone": "081234567890",
+  "address": "Madiun"
+}
+```
+
+Ketentuan:
+1. `visitor_code` wajib diisi dan unik.
+2. `full_name` wajib diisi.
+3. `identity_number`, `phone`, dan `address` bersifat opsional.
+4. Backend menetapkan `is_active` dengan nilai default 1.
+5. Backend melakukan validasi input.
+
+### 16.4 Contoh request transaksi dengan pengunjung
+
+```json
+{
+  "transaction_type": "PRODUCT",
+  "visitor_id": 1,
+  "payment_method": "CASH",
+  "amount_paid": 50000,
+  "items": [
+    {
+      "item_type": "PRODUCT",
+      "product_id": 1,
+      "quantity": 2
+    }
+  ]
+}
+```
+
+`visitor_id` boleh tidak dikirim atau bernilai NULL apabila transaksi tidak menggunakan profil pengunjung terdaftar.
+
+Klien tidak boleh menentukan `visitor_name` sebagai sumber data yang dipercaya.
+
+### 16.5 Aturan backend untuk transaksi
+
+1. Backend memeriksa keberadaan `visitor_id`.
+2. Backend memastikan pengunjung berstatus aktif.
+3. Backend mengambil `full_name` dari tabel `visitors`.
+4. Backend menyimpan ID ke `sales.visitor_id`.
+5. Backend menyimpan nama hasil pembacaan database ke `sales.visitor_name`.
+6. Penyimpanan transaksi dan detailnya dilakukan menggunakan transaksi database.
+
+Jika pengunjung tidak ditemukan atau tidak aktif, backend menolak transaksi.
+
+Jika salah satu proses penyimpanan gagal, seluruh perubahan harus dibatalkan menggunakan rollback.
+
+### 16.6 Perubahan dan penghapusan pengunjung
+
+- Perubahan profil hanya memengaruhi tabel `visitors`.
+- Perubahan nama tidak boleh mengubah snapshot transaksi terdahulu.
+- Pengunjung yang memiliki riwayat transaksi sebaiknya dinonaktifkan daripada dihapus.
+- Jika dihapus, `sales.visitor_id` menjadi NULL melalui `ON DELETE SET NULL`, tanpa menghapus riwayat transaksi.
+
+### 16.7 Format respons API
+
+Contoh respons berhasil:
+
+```json
+{
+  "success": true,
+  "message": "Data pengunjung berhasil disimpan",
+  "data": {
+    "id": 1,
+    "visitor_code": "PGJ-000001",
+    "full_name": "Budi Santoso",
+    "is_active": 1
+  }
+}
+```
+
+Contoh respons gagal:
+
+```json
+{
+  "success": false,
+  "message": "Pengunjung tidak ditemukan atau tidak aktif",
+  "data": null
+}
+```
+
+Gunakan HTTP status yang sesuai:
+- `200 OK`: permintaan berhasil.
+- `201 Created`: data baru berhasil dibuat.
+- `400 Bad Request`: input tidak valid.
+- `404 Not Found`: data tidak ditemukan.
+- `409 Conflict`: kode pengunjung sudah digunakan.
+- `500 Internal Server Error`: kegagalan server.
+
+### 16.8 Hak akses
+
+Endpoint harus mengikuti autentikasi dan otorisasi sistem.
+
+- ADMIN: mengelola data pengunjung.
+- MANAGER: melihat dan mengelola sesuai kebijakan sistem.
+- CASHIER: melihat dan memilih pengunjung ketika membuat transaksi.
+
+Backend wajib memeriksa hak akses. Menyembunyikan tombol pada frontend bukan pengganti otorisasi backend.
+
+### 16.9 Kriteria penerimaan
+
+1. Pengunjung baru dapat ditambahkan dengan kode unik.
+2. Kode duplikat ditolak.
+3. Daftar dan detail pengunjung dapat ditampilkan.
+4. Data pengunjung dapat diperbarui.
+5. Status aktif dapat diubah.
+6. Pengunjung tidak aktif tidak dapat digunakan pada transaksi baru.
+7. Transaksi menyimpan `visitor_id` dan snapshot nama yang benar.
+8. Transaksi tanpa pengunjung tetap dapat dibuat.
+9. Perubahan nama master tidak mengubah snapshot transaksi lama.
+10. Penghapusan pengunjung tidak menghapus transaksi lama.
+11. Kegagalan penyimpanan transaksi menyebabkan rollback.

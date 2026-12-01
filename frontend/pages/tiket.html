@@ -1,0 +1,280 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Jenis Tiket - WisataKasir</title>
+
+    <!-- CSS EasyUI -->
+    <link rel="stylesheet" href="../assets/vendor/jeasyui/themes/metro/easyui.css">
+    <link rel="stylesheet" href="../assets/vendor/jeasyui/themes/icon.css">
+
+    <!-- CSS Dashboard -->
+    <link rel="stylesheet" href="../assets/css/dashboard.css">
+
+    <!-- CSS Jenis Tiket -->
+    <link rel="stylesheet" href="../assets/css/jenis-tiket.css">
+
+    <!-- jQuery -->
+    <script src="../assets/vendor/jquery/jquery.min.js"></script>
+
+    <!-- EasyUI -->
+    <script src="../assets/vendor/jeasyui/jquery.easyui.min.js"></script>
+
+</head>
+
+<body>
+
+<div class="easyui-layout" data-options="fit:true">
+
+    <!-- HEADER -->
+    <div data-options="region:'north',border:false,height:80"
+         class="header">
+
+        <div class="header-left">
+            <h2>WISATAKASIR</h2>
+            <span>Sistem Kasir Tempat Wisata</span>
+        </div>
+
+        <div class="header-right">
+            <span id="namaPenggunaAktif">Memuat pengguna...</span>
+            <span id="rolePenggunaAktif">Memuat peran...</span>
+
+            <a href="javascript:void(0)"
+               id="btnLogout"
+               class="easyui-linkbutton"
+               data-options="plain:true,iconCls:'icon-back'">
+                Keluar
+            </a>
+        </div>
+
+    </div>
+
+    <!-- SIDEBAR -->
+    <div data-options="region:'west',split:true,title:'MENU NAVIGASI',width:230"
+         class="sidebar">
+
+        <div class="sidebar-menu">
+
+            <a href="dashboard.html"
+               class="easyui-linkbutton nav-item"
+               data-options="plain:true,iconCls:'icon-large-chart'">
+                Dashboard
+            </a>
+
+            <a href="transaksi.html"
+               class="easyui-linkbutton nav-item"
+               data-options="plain:true,iconCls:'icon-add'">
+                Transaksi Tiket
+            </a>
+
+            <a href="tiket.html"
+               class="easyui-linkbutton nav-item"
+               data-options="plain:true,iconCls:'icon-tip'">
+                Jenis Tiket
+            </a>
+
+            <a href="pengunjung.html"
+               class="easyui-linkbutton nav-item"
+               data-options="plain:true,iconCls:'icon-man'">
+                Data Pengunjung
+            </a>
+
+            <a href="laporan.html"
+               class="easyui-linkbutton nav-item"
+               data-options="plain:true,iconCls:'icon-print'">
+                Laporan
+            </a>
+
+        </div>
+
+    </div>
+
+    <!-- KONTEN UTAMA -->
+    <div data-options="region:'center',border:false"
+         class="main-content">
+
+        <div class="content-heading">
+            <h2>Jenis Tiket</h2>
+            <p>
+                Kelola daftar jenis tiket dan harga masuk tempat wisata.
+            </p>
+        </div>
+
+        <!-- RINGKASAN TIKET -->
+        <div class="ticket-summary">
+
+            <div class="ticket-summary-card">
+                <span>Total Jenis Tiket</span>
+                <h2 id="totalJenis">0</h2>
+            </div>
+
+            <div class="ticket-summary-card">
+                <span>Tiket Aktif</span>
+                <h2 id="totalTiketAktif">0</h2>
+            </div>
+
+            <div class="ticket-summary-card">
+                <span>Tiket Nonaktif</span>
+                <h2 id="totalTiketNonaktif">0</h2>
+            </div>
+
+        </div>
+<!-- DAFTAR TIKET -->
+        <div class="table-container">
+
+            <div class="ticket-table-header">
+
+                <h3>Daftar Jenis Tiket</h3>
+
+                <label class="ticket-filter">
+                    <input type="checkbox" id="chkTampilkanNonaktif">
+                    Tampilkan tiket nonaktif
+                </label>
+
+                <a href="javascript:void(0)"
+                   id="btnTambah"
+                   class="easyui-linkbutton"
+                   data-options="iconCls:'icon-add'">
+                    Tambah Tiket
+                </a>
+
+            </div>
+
+            <table id="tabelTiket"
+                   class="easyui-datagrid"
+                   style="width:100%;height:350px"
+                   data-options="
+                       singleSelect:true,
+                       fitColumns:true,
+                       striped:true,
+                       rownumbers:true
+                   ">
+
+                <thead>
+                    <tr>
+
+                        <th data-options="field:'kode',width:100">
+                            Kode Tiket
+                        </th>
+
+                        <th data-options="field:'nama',width:150">
+                            Nama Tiket
+                        </th>
+
+                        <th data-options="field:'harga',width:150">
+                            Harga Tiket
+                        </th>
+
+                        <th data-options="field:'deskripsi',width:200">
+                            Deskripsi
+                        </th>
+
+                        <th data-options="field:'status',width:100">
+                            Status
+                        </th>
+
+                        <!-- Formatter aksi ditangani melalui JavaScript -->
+                        <th data-options="field:'aksi',width:130,align:'center'">
+                            Aksi
+                        </th>
+
+                    </tr>
+                </thead>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- DIALOG TAMBAH / EDIT TIKET -->
+<div id="dialogTiket"
+     class="easyui-dialog"
+     title="Tambah Jenis Tiket"
+     style="width:450px;padding:25px"
+     data-options="
+        closed:true,
+        modal:true,
+        buttons:'#dialogButtons'
+     ">
+
+    <form id="formTiket">
+
+        <div class="ticket-form-group">
+
+            <label>Nama Tiket</label>
+
+            <input id="namaTiket"
+                   class="easyui-textbox"
+                   style="width:100%;height:38px"
+                   data-options="
+                       prompt:'Contoh: Tiket Terusan atau Tiket Rombongan',
+                       validType:'length[1,100]'
+                   ">
+
+        </div>
+
+        <div class="ticket-form-group">
+
+            <label>Harga Tiket</label>
+
+            <input id="hargaTiket"
+                   class="easyui-numberbox"
+                   style="width:100%;height:38px"
+                   data-options="
+                       prefix:'Rp ',
+                       groupSeparator:'.',
+                       precision:2,
+                       decimalSeparator:',',
+                       min:0
+                   ">
+
+        </div>
+
+        <div class="ticket-form-group">
+
+            <label>Deskripsi</label>
+
+            <input id="deskripsiTiket"
+                   class="easyui-textbox"
+                   style="width:100%;height:70px"
+                   data-options="
+                       multiline:true,
+                       prompt:'Masukkan deskripsi tiket'
+                   ">
+
+        </div>
+
+    </form>
+
+</div>
+
+<!-- TOMBOL DIALOG -->
+<div id="dialogButtons">
+
+    <a href="javascript:void(0)"
+       id="btnSimpanTiket"
+       class="easyui-linkbutton"
+       data-options="iconCls:'icon-save'">
+        Simpan
+    </a>
+
+    <a href="javascript:void(0)"
+       id="btnBatalTiket"
+       class="easyui-linkbutton"
+       data-options="iconCls:'icon-cancel'">
+        Batal
+    </a>
+
+</div>
+
+<!-- JAVASCRIPT JENIS TIKET -->
+<script src="../assets/js/jenis-tiket.js"></script>
+
+</body>
+</html>

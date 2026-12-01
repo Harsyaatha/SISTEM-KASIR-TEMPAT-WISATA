@@ -1,3 +1,13 @@
 
 # Local database backups
 database/_backups/
+
+backend/config/database.local.php
+# Local backups and audit outputs
+backups/
+*.backup_*
+audit-git-terakhir.txt
+audit-vendor-ringkas.txt
+# OS-generated files
+.DS_Store
+Thumbs.db

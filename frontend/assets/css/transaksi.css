@@ -1,0 +1,158 @@
+/* =========================================
+   WISATAKASIR - HALAMAN TRANSAKSI
+========================================= */
+
+/* =========================================
+   CONTAINER FORM TRANSAKSI
+========================================= */
+
+.transaction-container {
+    background: #ffffff;
+    padding: 25px;
+    margin-bottom: 25px;
+
+    border: 1px solid #e8edf4;
+    border-radius: 10px;
+
+    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+}
+
+.transaction-container h3 {
+    font-size: 18px;
+    color: #173b61;
+    margin-bottom: 25px;
+}
+
+/* =========================================
+   FORM TRANSAKSI
+========================================= */
+
+.transaction-form {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 22px;
+}
+
+.form-group {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+}
+
+.form-group label {
+    font-size: 13px;
+    font-weight: bold;
+    color: #334155;
+    margin-bottom: 9px;
+}
+
+/* INPUT EASYUI */
+
+.form-group .textbox {
+    border-radius: 6px;
+    border-color: #dce3ed;
+}
+
+.form-group .textbox-focused {
+    border-color: #2563eb;
+    box-shadow: 0 0 0 2px rgba(37,99,235,0.08);
+}
+
+.form-group .textbox .textbox-text {
+    font-size: 13px;
+    padding-left: 10px;
+}
+
+/* =========================================
+   TOTAL PEMBAYARAN
+========================================= */
+
+#totalPembayaran {
+    font-weight: bold;
+    color: #15803d;
+}
+
+/* =========================================
+   TOMBOL TRANSAKSI
+========================================= */
+
+.transaction-buttons {
+    display: flex;
+    gap: 12px;
+    margin-top: 25px;
+    flex-wrap: wrap;
+}
+
+#btnSimpan {
+    background: #2563eb;
+    border-color: #2563eb;
+    color: white;
+
+    padding: 7px 15px;
+    border-radius: 6px;
+}
+
+#btnSimpan:hover {
+    background: #1d4ed8;
+}
+
+#btnReset {
+    background: #ffffff;
+    border: 1px solid #dce3ed;
+    color: #475569;
+
+    padding: 7px 15px;
+    border-radius: 6px;
+}
+
+#btnReset:hover {
+    background: #f1f5f9;
+}
+
+/* =========================================
+   TABEL RIWAYAT TRANSAKSI
+========================================= */
+
+.table-container {
+    background: #ffffff;
+    padding: 22px;
+
+    border: 1px solid #e8edf4;
+    border-radius: 10px;
+
+    box-shadow: 0 2px 8px rgba(0,0,0,0.03);
+}
+
+.table-container h3 {
+    color: #173b61;
+    font-size: 18px;
+    margin-bottom: 18px;
+}
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 900px) {
+
+    .transaction-form {
+        grid-template-columns: 1fr;
+    }
+
+}
+
+@media (max-width: 600px) {
+
+    .transaction-container {
+        padding: 15px;
+    }
+
+    .transaction-buttons {
+        flex-direction: column;
+    }
+
+    .transaction-buttons .easyui-linkbutton {
+        width: 100%;
+    }
+
+}
